@@ -41,20 +41,14 @@ function showView(view) {
     element.classList.toggle("hidden", name !== view);
   });
 
-  buttons.signup.classList.toggle(
-    "hidden",
-    view !== "login"
-  );
+  buttons.signup.classList.toggle("hidden", view !== "login");
 
   buttons.login.classList.toggle(
     "hidden",
     !["signup", "recovery"].includes(view)
   );
 
-  buttons.recovery.classList.toggle(
-    "hidden",
-    view !== "login"
-  );
+  buttons.recovery.classList.toggle("hidden", view !== "login");
 
   title.textContent = {
     signup: "CREATE ACCOUNT",
@@ -68,27 +62,19 @@ function showView(view) {
 }
 
 function showSession(user) {
-  showView("session");
-  sessionEmail.textContent = user?.email || "Account active";
+  if (!user) return;
+
+  window.location.replace("social.html");
 }
 
-buttons.signup.addEventListener("click", () => {
-  showView("signup");
-});
+buttons.signup.addEventListener("click", () => showView("signup"));
+buttons.login.addEventListener("click", () => showView("login"));
+buttons.recovery.addEventListener("click", () => showView("recovery"));
 
-buttons.login.addEventListener("click", () => {
-  showView("login");
-});
-
-buttons.recovery.addEventListener("click", () => {
-  showView("recovery");
-});
-
-forms.signup.addEventListener("submit", async (event) => {
+forms.signup.addEventListener("submit", async event => {
   event.preventDefault();
 
   const form = new FormData(forms.signup);
-
   message("Creating account…");
 
   try {
@@ -103,21 +89,22 @@ forms.signup.addEventListener("submit", async (event) => {
     if (error) throw error;
 
     if (data.session?.user) {
-      showSession(data.user);
+      showSession(data.session.user);
     } else {
       forms.signup.reset();
-      message("Account created. Check your email to confirm your account.");
+      message(
+        "Account created. Check your email to confirm your account."
+      );
     }
   } catch (error) {
     message(error.message || "Unable to create account.");
   }
 });
 
-forms.login.addEventListener("submit", async (event) => {
+forms.login.addEventListener("submit", async event => {
   event.preventDefault();
 
   const form = new FormData(forms.login);
-
   message("Logging in…");
 
   try {
@@ -134,7 +121,7 @@ forms.login.addEventListener("submit", async (event) => {
   }
 });
 
-forms.recovery.addEventListener("submit", async (event) => {
+forms.recovery.addEventListener("submit", async event => {
   event.preventDefault();
 
   const form = new FormData(forms.recovery);
@@ -155,11 +142,10 @@ forms.recovery.addEventListener("submit", async (event) => {
   }
 });
 
-forms.update.addEventListener("submit", async (event) => {
+forms.update.addEventListener("submit", async event => {
   event.preventDefault();
 
   const form = new FormData(forms.update);
-
   message("Updating password…");
 
   try {
@@ -170,11 +156,9 @@ forms.update.addEventListener("submit", async (event) => {
     if (error) throw error;
 
     history.replaceState({}, document.title, "auth.html");
-    message("Password updated.");
+    message("Password updated. Redirecting…");
 
-    const { data } = await supabase.auth.getUser();
-
-    if (data.user) showSession(data.user);
+    window.location.replace("social.html");
   } catch (error) {
     message(error.message || "Unable to update password.");
   }
@@ -199,7 +183,7 @@ supabase.auth.onAuthStateChange((event, session) => {
     return;
   }
 
-  if (session?.user) {
+  if (session?.user && event === "SIGNED_IN") {
     showSession(session.user);
   }
 });
